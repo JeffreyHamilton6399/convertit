@@ -1,0 +1,57 @@
+# ConvertIt — Worklog
+
+---
+Task ID: 1-7
+Agent: main (Z.ai Code)
+Task: Build ConvertIt — a fully client-side file converter (images, video, audio, documents) with single-screen UI.
+
+Work Log:
+- Installed deps: @ffmpeg/ffmpeg, @ffmpeg/util, @breezystack/lamejs, pdf-lib, pdfjs-dist, heic2any.
+- Copied pdfjs worker to public/pdf.worker.min.mjs.
+- Configured next.config.ts (removed standalone + invalid eslint key), added ThemeProvider, updated layout metadata/favicon, custom favicon.svg (circular arrows), custom scrollbar + height utilities in globals.css.
+- Built src/lib/types.ts (shared types: FileItem, OutputTarget, DetectedFormat, ConvertResult, ProgressCb).
+- Built src/lib/routes.ts (format registry, conversion matrix, extension/MIME detection, animated-GIF frame counter, byte formatting, output-name builder).
+- Built engines:
+  - src/lib/convert/ffmpeg.ts (lazy singleton loader, CDN core 0.12.6 ST, per-run progress handler swap, mobile detection, prewarm/terminate).
+  - src/lib/convert/images.ts (Canvas/OffscreenCanvas, HEIC via heic2any, SVG rasterise 2×, JPEG white-bg, AVIF→WebP fallback; exports decodeToBitmap).
+  - src/lib/convert/audio.ts (Web Audio decode + lamejs MP3, raw PCM WAV, ffmpeg WAV-scratch fallback for FLAC/OGG/M4A).
+  - src/lib/convert/video.ts (ffmpeg: MP4<->WebM, MOV/MKV, video→GIF/MP3/WAV, animated GIF→video).
+  - src/lib/convert/pdf.ts (pdfjs PDF→stacked PNG/JPEG; pdf-lib image→PDF / images→PDF via PNG embed).
+  - src/lib/convert/index.ts (dispatcher).
+- Built UI components: logo, theme-toggle, settings-dialog, header, footer, dropzone, format-selector, file-icon, convert-card, batch-list.
+- Built src/app/page.tsx orchestration: add/detect/remove/convert/download/reset, concurrency-2 convertAll, staggered downloadAll, combine-to-PDF, mobile video 100MB guard, ffmpeg prewarm on desktop.
+- Fixed lamejs named-export usage; removed unused imports; wired combining state to batch UI.
+- README written. Lint clean (0 errors).
+
+Stage Summary:
+- App compiles and serves on :3000 (GET / 200).
+- Single-screen h-dvh layout: header(h-12) / main(flex-1) / footer(h-8).
+- Three view states: Dropzone (0 files) → ConvertCard (1 file) → BatchList (2+ files).
+- Emerald primary convert/success, rose donate, amber warnings; dark mode via next-themes.
+- Next: agent-browser end-to-end verification of render + core interactions (drop, format select, convert image, download).
+
+---
+Task ID: 9
+Agent: main (Z.ai Code)
+Task: Agent-browser end-to-end verification of ConvertIt.
+
+Work Log:
+- Generated test assets with sharp: /tmp/test.png, /tmp/test2.png (120x120 emerald PNG), /tmp/test.wav (1s 440Hz sine, 44.1kHz mono).
+- Opened http://localhost:3000 — title correct, 0 page errors, 0 console errors.
+- Empty state: dropzone renders, sticky footer at viewport bottom (VLM-confirmed, no empty gap).
+- Uploaded test.png → ConvertCard rendered, PNG detected (659 B), format options JPEG/WebP/AVIF/PDF, JPEG pre-selected.
+- Clicked "Convert to JPEG" → result test.jpg (857 B) with Download + Convert again. Canvas image engine verified.
+- Uploaded test2.png → BatchList (2 files, 1/2 done), per-row format dropdowns, Combine PDF + Convert All + Download All.
+- Clicked "Convert All" → 2/2 done, Convert All disabled. Batch concurrency path verified.
+- Opened Settings dialog → privacy hero ("Every online file converter uploads your files. This one doesn't."), supported conversions (Images/Video/Audio/Documents), Appearance theme toggle, Source + Donate links.
+- Switched theme to Dark → VLM-confirmed dark background/light text, rose Donate button, footer intact.
+- Reloaded, uploaded test.wav → WAV detected (86.2 KB), MP3/OGG options, MP3 pre-selected.
+- Clicked "Convert to MP3" → result test.mp3 (24.5 KB, "72% smaller"). Web Audio + lamejs audio engine verified.
+- No errors raised throughout all flows.
+
+Stage Summary:
+- Browser-verified: render, dropzone, image conversion (PNG→JPEG), audio conversion (WAV→MP3), batch mode (Convert All), settings dialog, dark mode, sticky footer.
+- 0 page errors / 0 console errors across all interactions.
+- Lint clean. Dev server healthy (GET / 200).
+- Video (ffmpeg.wasm CDN) and PDF engines implemented per spec; dispatcher + canvas + audio engines verified end-to-end.
+- ConvertIt is complete and runnable.
