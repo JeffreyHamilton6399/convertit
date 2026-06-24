@@ -58,7 +58,7 @@ export function Dropzone({ onFiles }: { onFiles: (files: File[]) => void }) {
           Drop a file to convert
         </p>
         <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-          Images, video, audio, documents — converted in your browser.
+          Images, video, audio, documents, 3D — converted in your browser.
         </p>
 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-muted-foreground">

@@ -6,6 +6,7 @@ import { convertImage } from "./images";
 import { convertVideo } from "./video";
 import { convertAudio, convertAudioViaFFmpeg } from "./audio";
 import { imageToPdf, pdfToImage, textToPdf } from "./pdf";
+import { convert3D } from "./three";
 
 export async function convertFile(
   file: File,
@@ -35,5 +36,8 @@ export async function convertFile(
       if (from === "pdf") return pdfToImage(file, to, onProgress);
       if (from === "txt" || from === "md") return textToPdf(file, from, onProgress);
       return imageToPdf(file, from, onProgress);
+
+    case "three":
+      return convert3D(file, from, to, onProgress);
   }
 }

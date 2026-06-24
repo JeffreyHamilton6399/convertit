@@ -1,10 +1,10 @@
 // Shared types for ConvertIt conversion pipeline.
 // Files never leave the browser — all conversion is client-side.
 
-export type FormatCategory = "image" | "video" | "audio" | "document";
+export type FormatCategory = "image" | "video" | "audio" | "document" | "3d";
 
 /** Engine responsible for performing a conversion. */
-export type Engine = "canvas" | "ffmpeg" | "audio" | "pdf";
+export type Engine = "canvas" | "ffmpeg" | "audio" | "pdf" | "three";
 
 export type FormatId =
   // images
@@ -45,7 +45,16 @@ export type FormatId =
   // document
   | "pdf"
   | "txt"
-  | "md";
+  | "md"
+  // 3d models
+  | "obj"
+  | "stl"
+  | "ply"
+  | "gltf"
+  | "glb"
+  | "dae"
+  | "fbx"
+  | "3mf";
 
 export interface OutputTarget {
   id: FormatId;

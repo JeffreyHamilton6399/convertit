@@ -59,6 +59,16 @@ const FORMATS: Record<FormatId, FormatMeta> = {
   pdf: { label: "PDF", category: "document", extensions: ["pdf"], mimes: ["application/pdf"] },
   txt: { label: "TXT", category: "document", extensions: ["txt", "text"], mimes: ["text/plain"] },
   md: { label: "Markdown", category: "document", extensions: ["md", "markdown", "mdown"], mimes: ["text/markdown"] },
+
+  // ---- 3d models ----
+  obj: { label: "OBJ", category: "3d", extensions: ["obj"], mimes: ["model/obj", "text/plain"] },
+  stl: { label: "STL", category: "3d", extensions: ["stl"], mimes: ["model/stl", "application/sla", "application/vnd.ms-pki.stl", "application/octet-stream"] },
+  ply: { label: "PLY", category: "3d", extensions: ["ply"], mimes: ["model/ply", "application/octet-stream"] },
+  gltf: { label: "glTF", category: "3d", extensions: ["gltf"], mimes: ["model/gltf+json", "application/json"] },
+  glb: { label: "GLB", category: "3d", extensions: ["glb"], mimes: ["model/gltf-binary", "application/octet-stream"] },
+  dae: { label: "Collada", category: "3d", extensions: ["dae"], mimes: ["model/vnd.collada+xml", "application/xml"] },
+  fbx: { label: "FBX", category: "3d", extensions: ["fbx"], mimes: ["application/octet-stream"] },
+  "3mf": { label: "3MF", category: "3d", extensions: ["3mf"], mimes: ["model/3mf", "application/vnd.ms-package.3dmanufacturing-3dmodel+xml"] },
 };
 
 // ---------------------------------------------------------------------------
@@ -71,6 +81,7 @@ const c = (id: FormatId): OutputTarget => ({ id, label: FORMATS[id].label, engin
 const f = (id: FormatId): OutputTarget => ({ id, label: FORMATS[id].label, engine: "ffmpeg" });
 const a = (id: FormatId): OutputTarget => ({ id, label: FORMATS[id].label, engine: "audio" });
 const p = (id: FormatId): OutputTarget => ({ id, label: FORMATS[id].label, engine: "pdf" });
+const t = (id: FormatId): OutputTarget => ({ id, label: FORMATS[id].label, engine: "three" });
 
 const MATRIX: Partial<Record<FormatId, OutputTarget[]>> = {
   // ---- images ----
@@ -117,6 +128,16 @@ const MATRIX: Partial<Record<FormatId, OutputTarget[]>> = {
   pdf: [c("png"), c("jpeg")],
   txt: [p("pdf")],
   md: [p("pdf")],
+
+  // ---- 3d models (mesh geometry: load -> export) ----
+  obj: [t("glb"), t("stl"), t("ply")],
+  stl: [t("glb"), t("obj"), t("ply")],
+  ply: [t("glb"), t("obj"), t("stl")],
+  gltf: [t("glb"), t("obj"), t("stl"), t("ply")],
+  glb: [t("obj"), t("stl"), t("ply")],
+  dae: [t("glb"), t("obj"), t("stl"), t("ply")],
+  fbx: [t("glb"), t("obj"), t("stl"), t("ply")],
+  "3mf": [t("glb"), t("obj"), t("stl"), t("ply")],
 };
 
 // ---------------------------------------------------------------------------

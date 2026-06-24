@@ -36,6 +36,21 @@ sign-up, no watermarks. Your files never leave your device.
 ### Documents (pdf-lib + pdfjs-dist)
 - PDF → PNG, JPEG (all pages, stacked)
 - Images → PDF (combine multiple images into one PDF)
+- TXT / Markdown → PDF (paginated, wrapped text)
+
+### 3D models (three.js)
+- OBJ → GLB, STL, PLY
+- STL → GLB, OBJ, PLY
+- PLY → GLB, OBJ, STL
+- glTF / GLB → OBJ, STL, PLY
+- Collada (DAE) → GLB, OBJ, STL, PLY
+- FBX → GLB, OBJ, STL, PLY
+- 3MF → GLB, OBJ, STL, PLY
+
+> 3D conversion handles mesh geometry. Materials are preserved where the target
+> format supports them (GLB), and simplified for geometry-only formats
+> (STL/PLY). Animations/skeletons and Draco-compressed glTF are out of scope.
+> STEP/IGES (CAD) are not supported in the browser.
 
 ## Tech stack
 - **Next.js 16** + TypeScript + Tailwind CSS 4 + shadcn/ui
@@ -44,6 +59,7 @@ sign-up, no watermarks. Your files never leave your device.
 - Canvas API + OffscreenCanvas for images
 - Web Audio API + `@breezystack/lamejs` for audio
 - `pdf-lib` + `pdfjs-dist` for PDF
+- `three.js` for 3D model conversion (OBJ, STL, PLY, glTF/GLB, Collada, FBX, 3MF)
 - `heic2any` for HEIC decoding
 - `bun` package manager
 
@@ -67,13 +83,22 @@ fully client-side.
 ## Deploy
 Deploy to **Vercel** from GitHub — no environment variables required.
 
-1. Push this repository to GitHub.
-2. Import the repo in Vercel.
-3. Framework preset: **Next.js**. Build command: `next build`. No env vars.
-4. Deploy.
+1. Push this repository to GitHub:
+   ```bash
+   git add -A
+   git commit -m "ConvertIt — client-side file converter"
+   git remote add origin https://github.com/JeffreyHamilton6399/convertit.git
+   git push -u origin main
+   ```
+   (Authenticate with `gh auth login` or Git Credential Manager — never put a
+   token in the repo.)
+2. In Vercel, **Add New → Project → Import** the GitHub repo.
+3. Framework preset auto-detects **Next.js**. Defaults are correct — leave
+   Build Command (`next build`) and Output Directory blank. **No env vars.**
+4. Click **Deploy**.
 
-Because everything runs client-side, it also deploys to any static host /
-edge network without configuration.
+Everything runs client-side, so it also works on any static host (Netlify,
+Cloudflare Pages) with no configuration.
 
 ## Author
 **Jeffrey Hamilton** — [GitHub](https://github.com/JeffreyHamilton6399)

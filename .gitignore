@@ -52,3 +52,11 @@ prompt
 server.log
 # Skills directory
 /skills/
+
+# project-local artifacts
+/worklog.md
+/upload/
+/download/
+/db/*.db
+/db/*.db-journal
+/custom.db
