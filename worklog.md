@@ -55,3 +55,25 @@ Stage Summary:
 - Lint clean. Dev server healthy (GET / 200).
 - Video (ffmpeg.wasm CDN) and PDF engines implemented per spec; dispatcher + canvas + audio engines verified end-to-end.
 - ConvertIt is complete and runnable.
+
+---
+Task ID: 10
+Agent: main (Z.ai Code)
+Task: Rework settings/theme UI per user feedback — theme as a flip toggle inside an all-in-one settings dropdown (no System option, no About dialog), Donate removed from settings (header only), first-visit Terms & Privacy consent popup that blocks the app, Terms/Privacy reachable from the dropdown.
+
+Work Log:
+- Updated layout.tsx ThemeProvider: enableSystem=false, defaultTheme="light" (removed System option).
+- Created src/components/convertit/legal-dialog.tsx — reusable Dialog rendering Terms of Service or Privacy Policy content (scrollable), used by both consent gate and settings dropdown.
+- Created src/components/convertit/settings-menu.tsx — all-in-one DropdownMenu (gear trigger): Appearance flip (Light<->Dark, preventDefault keeps menu open), Source code (GitHub link), Terms of Service, Privacy Policy. NO donate, NO about.
+- Created src/components/convertit/consent-gate.tsx — first-visit blocker: reads localStorage "convertit:consent-v1"; if absent, renders a centered consent card (logo, privacy hero, Terms/Privacy read buttons, "I agree — continue"). Acceptance stored in localStorage. Returns null while resolving to avoid gated-app flash.
+- Rewrote src/components/convertit/header.tsx — removed standalone ThemeToggle and onOpenSettings prop; gear now renders <SettingsMenu/> internally; Donate button retained.
+- Updated src/app/page.tsx — removed settingsOpen state + SettingsDialog; wrapped entire app return in <ConsentGate>.
+- Deleted obsolete settings-dialog.tsx and theme-toggle.tsx.
+- Verified with agent-browser: consent gate blocks on first visit, Terms opens from gate, accept shows app, consent persists across reload (localStorage confirmed), settings dropdown shows Appearance/Source/Terms/Privacy only, theme flip Light<->Dark keeps menu open and applies dark mode (VLM-confirmed), Terms opens from dropdown, image conversion flow still works.
+- Lint clean. Dev server healthy (GET / 200).
+
+Stage Summary:
+- Header: Logo | Donate | Settings(gear -> dropdown). No standalone theme control.
+- Settings dropdown: Appearance flip | Source code | Terms of Service | Privacy Policy (no donate, no about).
+- Theme: single-button flip Light<->Dark (no System), lives only in the dropdown.
+- First visit: consent popup blocks app until "I agree — continue"; Terms & Privacy readable from the popup; acceptance remembered in localStorage.

@@ -13,7 +13,7 @@ import { Footer } from "@/components/convertit/footer";
 import { Dropzone } from "@/components/convertit/dropzone";
 import { ConvertCard, type ConvertActions } from "@/components/convertit/convert-card";
 import { BatchList, type BatchActions } from "@/components/convertit/batch-list";
-import { SettingsDialog } from "@/components/convertit/settings-dialog";
+import { ConsentGate } from "@/components/convertit/consent-gate";
 
 const MOBILE_VIDEO_LIMIT = 100 * 1024 * 1024; // 100 MB
 
@@ -34,7 +34,6 @@ function makeId() {
 
 export default function Home() {
   const [items, setItems] = React.useState<FileItem[]>([]);
-  const [settingsOpen, setSettingsOpen] = React.useState(false);
   const [combining, setCombining] = React.useState(false);
   const addInputRef = React.useRef<HTMLInputElement>(null);
   const itemsRef = React.useRef<FileItem[]>([]);
@@ -264,47 +263,47 @@ export default function Home() {
   const anyConverting = items.some((i) => i.status === "converting");
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden">
-      <Header onOpenSettings={() => setSettingsOpen(true)} />
+    <ConsentGate>
+      <div className="flex h-dvh flex-col overflow-hidden">
+        <Header />
 
-      <main className="flex-1 overflow-y-auto">
-        {items.length === 0 ? (
-          <Dropzone onFiles={addFiles} />
-        ) : items.length === 1 ? (
-          <ConvertCard item={items[0]} actions={actions} />
-        ) : (
-          <BatchList
-            items={items}
-            actions={batchActions}
-            converting={anyConverting}
-            combining={combining}
-          />
+        <main className="flex-1 overflow-y-auto">
+          {items.length === 0 ? (
+            <Dropzone onFiles={addFiles} />
+          ) : items.length === 1 ? (
+            <ConvertCard item={items[0]} actions={actions} />
+          ) : (
+            <BatchList
+              items={items}
+              actions={batchActions}
+              converting={anyConverting}
+              combining={combining}
+            />
+          )}
+        </main>
+
+        <Footer />
+
+        {/* Hidden input for "add more files" from the convert card / batch list. */}
+        <input
+          ref={addInputRef}
+          type="file"
+          multiple
+          className="sr-only"
+          onChange={(e) => {
+            const files = Array.from(e.target.files ?? []);
+            if (files.length) void addFiles(files);
+            e.target.value = "";
+          }}
+        />
+
+        {/* Hint shown briefly when ffmpeg is loading on first video convert. */}
+        {anyConverting && (
+          <span className="sr-only" aria-live="polite">
+            Converting files locally in your browser.
+          </span>
         )}
-      </main>
-
-      <Footer />
-
-      {/* Hidden input for "add more files" from the convert card / batch list. */}
-      <input
-        ref={addInputRef}
-        type="file"
-        multiple
-        className="sr-only"
-        onChange={(e) => {
-          const files = Array.from(e.target.files ?? []);
-          if (files.length) void addFiles(files);
-          e.target.value = "";
-        }}
-      />
-
-      <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
-
-      {/* Hint shown briefly when ffmpeg is loading on first video convert. */}
-      {anyConverting && (
-        <span className="sr-only" aria-live="polite">
-          Converting files locally in your browser.
-        </span>
-      )}
-    </div>
+      </div>
+    </ConsentGate>
   );
 }
