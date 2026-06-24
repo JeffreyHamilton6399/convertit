@@ -112,3 +112,35 @@ Stage Summary:
 - Settings menu is now a minimal all-in-one dropdown: theme (Light/Dark flip), Terms, Privacy, divider, Source code.
 - Convert card is leaner (no redundant privacy sentence).
 - Supported formats expanded from ~20 to ~30+: images (+TIFF, ICO), video (+AVI, FLV, 3GP, WMV, MPEG, TS, OGV), audio (+AAC, OPUS, AIFF, WMA, AMR, ALAC; +FLAC output), documents (+TXT, MD -> PDF).
+
+---
+Task ID: 12
+Agent: main (Z.ai Code)
+Task: Vercel readiness + 3D model conversion. (User pasted a GitHub PAT in chat — refused to use it; warned user to revoke.)
+
+Work Log:
+- SECURITY: user shared a GitHub PAT (ghp_...) in plaintext. Did NOT use/store/commit it. Warned user to revoke at github.com/settings/tokens and use gh auth login or credential manager instead.
+- package.json: fixed build script from "next build && cp -r .next/static .next/standalone/..." (broken on Vercel) to plain "next build"; start -> "next start"; renamed package to "convertit" v1.0.0; dev script cleaned.
+- .gitignore: added /worklog.md, /upload/, /download/, /db/*.db, custom.db.
+- README: added 3D formats section, three.js to tech stack, and full Vercel deploy steps (git push via gh auth, import repo, defaults, no env vars).
+- Installed three@0.169.0, @types/three@0.169.0, fflate@0.8.3 (FBXLoader dep).
+- types.ts: added FormatCategory "3d" + Engine "three"; added 3D FormatIds (obj, stl, ply, gltf, glb, dae, fbx, 3mf).
+- routes.ts: added 3D format registry entries (extensions + MIME); added "t" helper (engine "three"); added 3D conversion matrix (obj/stl/ply/gltf/glb/dae/fbx/3mf -> glb/obj/stl/ply).
+- src/lib/convert/three.ts (NEW): three.js engine — loadObject (OBJLoader/STLLoader/PLYLoader/GLTFLoader.parseAsync/ColladaLoader/FBXLoader/ThreeMFLoader) + exportObject (GLTFExporter binary / OBJExporter / STLExporter binary / PLYExporter); default MeshStandardMaterial for geometry-only loaders; disposes geometry/materials after export.
+- convert/index.ts: added case "three" -> convert3D.
+- file-icon.tsx: added "3d" category -> Box icon, teal tone.
+- dropzone.tsx: subtitle now "Images, video, audio, documents, 3D — converted in your browser."
+- Lint clean. Dev server healthy.
+- Made local git commit (3784a22) as Jeffrey Hamilton <JeffreyHamilton6399@users.noreply.github.com>. Verified 0 occurrences of the exposed token in the commit. Did NOT push (no token used).
+
+Verification (agent-browser):
+- OBJ cube (243 B) detected as OBJ/3d, options GLB/STL/PLY, GLB pre-selected.
+- OBJ -> GLB: cube.glb generated, Download shown, 0 errors. (GLTFExporter verified.)
+- STL triangle (141 B) detected as STL/3d, options GLB/OBJ/PLY.
+- STL -> OBJ: tri.obj generated, Download shown, 0 errors. (STLLoader + OBJExporter verified.)
+- VLM confirmed teal cube 3D icon badge next to filename.
+
+Stage Summary:
+- Project is Vercel-ready: build script = "next build", no standalone, no env vars, pdf.worker vendored in public/, ffmpeg core fetched from CDN at runtime (no COEP).
+- 3D conversion added: 8 input formats (OBJ, STL, PLY, glTF, GLB, Collada, FBX, 3MF) -> 4 outputs (GLB, OBJ, STL, PLY) via three.js, all client-side. Mesh geometry preserved; materials best-effort; animations/Draco/CAD out of scope (documented).
+- Local commit made; user must revoke pasted token, then push securely (gh auth login) and import repo in Vercel.
