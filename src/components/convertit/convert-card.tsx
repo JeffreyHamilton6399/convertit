@@ -157,10 +157,6 @@ export function ConvertCard({
           )}
         </div>
       </div>
-
-      <p className="mt-3 text-center text-xs text-muted-foreground">
-        Converted locally — your file never left this device.
-      </p>
     </div>
   );
 }

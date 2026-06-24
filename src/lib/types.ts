@@ -16,19 +16,36 @@ export type FormatId =
   | "gif"
   | "bmp"
   | "svg"
+  | "tiff"
+  | "ico"
   // video
   | "mp4"
   | "webm"
   | "mov"
   | "mkv"
+  | "avi"
+  | "flv"
+  | "3gp"
+  | "wmv"
+  | "mpeg"
+  | "ts"
+  | "ogv"
   // audio
   | "mp3"
   | "wav"
   | "ogg"
   | "flac"
   | "m4a"
+  | "aac"
+  | "opus"
+  | "aiff"
+  | "wma"
+  | "amr"
+  | "alac"
   // document
-  | "pdf";
+  | "pdf"
+  | "txt"
+  | "md";
 
 export interface OutputTarget {
   id: FormatId;

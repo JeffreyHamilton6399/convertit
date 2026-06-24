@@ -77,3 +77,38 @@ Stage Summary:
 - Settings dropdown: Appearance flip | Source code | Terms of Service | Privacy Policy (no donate, no about).
 - Theme: single-button flip Light<->Dark (no System), lives only in the dropdown.
 - First visit: consent popup blocks app until "I agree — continue"; Terms & Privacy readable from the popup; acceptance remembered in localStorage.
+
+---
+Task ID: 11
+Agent: main (Z.ai Code)
+Task: Minimalist settings menu (theme just says Light/Dark, source at bottom after divider) + expand supported formats massively.
+
+Work Log:
+- Expanded src/lib/types.ts FormatId union: added tiff, ico (images); avi, flv, 3gp, wmv, mpeg, ts, ogv (video); aac, opus, aiff, wma, amr, alac (audio); txt, md (document).
+- Rewrote src/lib/routes.ts format registry + conversion matrix:
+  - Images: added TIFF, ICO inputs (-> PNG/JPEG/WebP/PDF); AVIF now also -> PDF.
+  - Video: added AVI, FLV, 3GP, WMV, MPEG, TS, OGV inputs (all -> MP4/WebM/GIF/MP3/WAV).
+  - Audio: added AAC, OPUS, AIFF, WMA, AMR, ALAC inputs; outputs now MP3/WAV/OGG/FLAC (added FLAC) minus self.
+  - Documents: added TXT, MD -> PDF.
+- images.ts: decodeToBitmap now try/catches createImageBitmap and falls back to transcodeImageViaFFmpeg (ffmpeg -frames:v 1 -> PNG) so Canvas-resistant formats (TIFF, multi-page TIFF) decode.
+- audio.ts: added convertAudioViaFFmpeg (OGG via libvorbis, FLAC via flac encoder) for any audio input container ffmpeg understands; imports setProgressHandler + getExtension.
+- pdf.ts: added textToPdf — word-wraps text/markdown onto A4-ish canvas pages, strips lightweight markdown, embeds each page as PNG via pdf-lib.
+- convert/index.ts: dispatcher now routes engine "ffmpeg" by input category (audio -> convertAudioViaFFmpeg, else convertVideo); engine "pdf" branches pdf->image / txt|md->textToPdf / image->imageToPdf.
+- settings-menu.tsx: minimalist — single theme item showing just "Light"/"Dark" (current state, click flips, menu stays open via preventDefault); Terms of Service; Privacy Policy; DropdownMenuSeparator; Source code (bottom).
+- convert-card.tsx: removed redundant "Converted locally — your file never left this device." footer line.
+- batch-list.tsx: shortened footer to "Everything stays on your device."
+- Lint clean. Dev server healthy.
+
+Verification (agent-browser):
+- Consent gate reappears after clearing localStorage; accept works.
+- Settings menu: items are "Light" / Terms / Privacy / [divider] / Source code. Clicking Light flips to "Dark" in place.
+- TXT -> PDF: test.txt 1.7 KB -> test.pdf 120 KB, Download shown. textToPdf engine verified.
+- TIFF -> PNG: test.tiff 1.1 KB -> test.png 666 B ("43% smaller") via ffmpeg decode fallback. No errors.
+- MD -> PDF: test.md -> test.pdf, Download shown.
+- PNG regression: still shows JPEG/WebP/AVIF/PDF.
+- 0 page/console errors throughout.
+
+Stage Summary:
+- Settings menu is now a minimal all-in-one dropdown: theme (Light/Dark flip), Terms, Privacy, divider, Source code.
+- Convert card is leaner (no redundant privacy sentence).
+- Supported formats expanded from ~20 to ~30+: images (+TIFF, ICO), video (+AVI, FLV, 3GP, WMV, MPEG, TS, OGV), audio (+AAC, OPUS, AIFF, WMA, AMR, ALAC; +FLAC output), documents (+TXT, MD -> PDF).

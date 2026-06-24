@@ -24,8 +24,8 @@ export function SettingsMenu() {
 
   const isDark = mounted && theme === "dark";
 
-  // Flip light <-> dark. preventDefault keeps the dropdown open so the user
-  // sees the icon/label update immediately.
+  // Flip light <-> dark. preventDefault keeps the dropdown open so the label
+  // updates in place.
   const handleFlip = (e: React.SyntheticEvent) => {
     e.preventDefault();
     setTheme(isDark ? "light" : "dark");
@@ -44,19 +44,23 @@ export function SettingsMenu() {
             <Settings className="size-4" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuContent align="end" className="min-w-44">
           <DropdownMenuItem onSelect={handleFlip}>
             {isDark ? (
               <Moon className="size-4 text-emerald-600" />
             ) : (
               <Sun className="size-4 text-amber-500" />
             )}
-            <span>
-              Appearance:{" "}
-              <span className="font-medium">
-                {mounted ? (isDark ? "Dark" : "Light") : "Light"}
-              </span>
+            <span className="font-medium">
+              {mounted ? (isDark ? "Dark" : "Light") : "Light"}
             </span>
+          </DropdownMenuItem>
+
+          <DropdownMenuItem onSelect={() => setLegal("terms")}>
+            <FileText className="size-4" /> Terms of Service
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setLegal("privacy")}>
+            <ShieldCheck className="size-4" /> Privacy Policy
           </DropdownMenuItem>
 
           <DropdownMenuSeparator />
@@ -69,14 +73,6 @@ export function SettingsMenu() {
             >
               <Github className="size-4" /> Source code
             </a>
-          </DropdownMenuItem>
-
-          <DropdownMenuItem onSelect={() => setLegal("terms")}>
-            <FileText className="size-4" /> Terms of Service
-          </DropdownMenuItem>
-
-          <DropdownMenuItem onSelect={() => setLegal("privacy")}>
-            <ShieldCheck className="size-4" /> Privacy Policy
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

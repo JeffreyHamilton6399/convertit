@@ -36,7 +36,37 @@ export async function decodeToBitmap(file: File, from: FormatId): Promise<ImageB
     }
   }
 
-  return createImageBitmap(file);
+  // Most raster formats decode natively. For exotic formats the browser can't
+  // decode (e.g. TIFF), fall back to ffmpeg to transcode a single frame to PNG
+  // first, then decode that.
+  try {
+    return await createImageBitmap(file);
+  } catch {
+    const png = await transcodeImageViaFFmpeg(file, from);
+    return createImageBitmap(png);
+  }
+}
+
+/**
+ * Decode-resistant image fallback: ask ffmpeg to emit a single PNG frame from
+ * any input it understands (TIFF, multi-page TIFF first frame, exotic codecs).
+ */
+async function transcodeImageViaFFmpeg(file: File, from: FormatId): Promise<Blob> {
+  const { getFFmpeg, readBytes, runFFmpeg, isMobile, terminateFFmpeg } =
+    await import("./ffmpeg");
+  const ffmpeg = await getFFmpeg();
+  const inName = `in.${getExtension(from)}`;
+  const outName = "out.png";
+  await ffmpeg.writeFile(inName, await readBytes(file));
+  try {
+    await runFFmpeg(ffmpeg, ["-i", inName, "-frames:v", "1", "-y", outName]);
+    const data = (await ffmpeg.readFile(outName)) as Uint8Array;
+    return new Blob([data], { type: "image/png" });
+  } finally {
+    try { await ffmpeg.deleteFile(inName); } catch { /* */ }
+    try { await ffmpeg.deleteFile(outName); } catch { /* */ }
+    if (isMobile()) terminateFFmpeg();
+  }
 }
 
 function loadHtmlImage(url: string): Promise<HTMLImageElement> {

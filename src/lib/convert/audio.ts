@@ -4,8 +4,15 @@
 // transcoded to a WAV scratch file by ffmpeg, then re-decoded here.
 
 import type { ConvertResult, FormatId, ProgressCb } from "../types";
-import { buildOutputName } from "../routes";
-import { getFFmpeg, isMobile, readBytes, runFFmpeg, terminateFFmpeg } from "./ffmpeg";
+import { buildOutputName, getExtension } from "../routes";
+import {
+  getFFmpeg,
+  isMobile,
+  readBytes,
+  runFFmpeg,
+  setProgressHandler,
+  terminateFFmpeg,
+} from "./ffmpeg";
 
 let sharedCtx: AudioContext | null = null;
 
@@ -182,4 +189,63 @@ export async function convertAudio(
     filename: buildOutputName(file.name, ext),
     mime,
   };
+}
+
+const FFMPEG_AUDIO_MIME: Record<string, string> = {
+  ogg: "audio/ogg",
+  flac: "audio/flac",
+};
+
+/**
+ * Encode an audio file to OGG (Vorbis) or FLAC directly via ffmpeg. This avoids
+ * the Web Audio decode round-trip and works for any input container ffmpeg
+ * understands (AAC, OPUS, AIFF, WMA, AMR, ALAC, ...).
+ */
+export async function convertAudioViaFFmpeg(
+  file: File,
+  from: FormatId,
+  to: FormatId,
+  onProgress?: ProgressCb
+): Promise<ConvertResult> {
+  if (to !== "ogg" && to !== "flac") {
+    throw new Error(`Unsupported ffmpeg audio target: ${to}`);
+  }
+
+  onProgress?.(0.05);
+  setProgressHandler((p) => onProgress?.(Math.max(0.05, Math.min(0.98, p))));
+
+  const ffmpeg = await getFFmpeg();
+  const inputName = `in.${getExtension(from)}`;
+  const outputName = `out.${getExtension(to)}`;
+
+  await ffmpeg.writeFile(inputName, await readBytes(file));
+
+  try {
+    const args: string[] = ["-i", inputName, "-vn"];
+    if (to === "ogg") {
+      args.push("-c:a", "libvorbis", "-q:a", "4");
+    } else {
+      args.push("-c:a", "flac");
+    }
+    args.push(outputName);
+    await runFFmpeg(ffmpeg, args);
+
+    const data = (await ffmpeg.readFile(outputName)) as Uint8Array;
+    const blob = new Blob([data], { type: FFMPEG_AUDIO_MIME[to] });
+
+    onProgress?.(1);
+    return {
+      blob,
+      filename: buildOutputName(file.name, getExtension(to)),
+      mime: FFMPEG_AUDIO_MIME[to],
+    };
+  } catch (err) {
+    setProgressHandler(null);
+    throw err;
+  } finally {
+    try { await ffmpeg.deleteFile(inputName); } catch { /* */ }
+    try { await ffmpeg.deleteFile(outputName); } catch { /* */ }
+    setProgressHandler(null);
+    if (isMobile()) terminateFFmpeg();
+  }
 }

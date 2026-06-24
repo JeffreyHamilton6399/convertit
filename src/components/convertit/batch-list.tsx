@@ -220,9 +220,7 @@ export function BatchList({
       </div>
 
       <p className="text-center text-xs text-muted-foreground">
-        {converting
-          ? "Working locally — files stay on your device."
-          : "All conversions run in your browser. Nothing is uploaded."}
+        Everything stays on your device.
       </p>
     </div>
   );

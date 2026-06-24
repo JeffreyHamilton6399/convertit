@@ -17,6 +17,7 @@ interface FormatMeta {
 }
 
 const FORMATS: Record<FormatId, FormatMeta> = {
+  // ---- images ----
   png: { label: "PNG", category: "image", extensions: ["png"], mimes: ["image/png"] },
   jpeg: { label: "JPEG", category: "image", extensions: ["jpg", "jpeg"], mimes: ["image/jpeg"] },
   webp: { label: "WebP", category: "image", extensions: ["webp"], mimes: ["image/webp"] },
@@ -25,81 +26,97 @@ const FORMATS: Record<FormatId, FormatMeta> = {
   gif: { label: "GIF", category: "image", extensions: ["gif"], mimes: ["image/gif"] },
   bmp: { label: "BMP", category: "image", extensions: ["bmp", "dib"], mimes: ["image/bmp", "image/x-ms-bmp"] },
   svg: { label: "SVG", category: "image", extensions: ["svg"], mimes: ["image/svg+xml"] },
+  tiff: { label: "TIFF", category: "image", extensions: ["tif", "tiff"], mimes: ["image/tiff", "image/tiff-fx"] },
+  ico: { label: "ICO", category: "image", extensions: ["ico"], mimes: ["image/x-icon", "image/vnd.microsoft.icon"] },
 
+  // ---- video ----
   mp4: { label: "MP4", category: "video", extensions: ["mp4", "m4v"], mimes: ["video/mp4"] },
   webm: { label: "WebM", category: "video", extensions: ["webm"], mimes: ["video/webm"] },
   mov: { label: "MOV", category: "video", extensions: ["mov", "qt"], mimes: ["video/quicktime"] },
   mkv: { label: "MKV", category: "video", extensions: ["mkv"], mimes: ["video/x-matroska"] },
+  avi: { label: "AVI", category: "video", extensions: ["avi"], mimes: ["video/x-msvideo", "video/avi"] },
+  flv: { label: "FLV", category: "video", extensions: ["flv"], mimes: ["video/x-flv"] },
+  "3gp": { label: "3GP", category: "video", extensions: ["3gp", "3g2"], mimes: ["video/3gpp", "video/3gpp2"] },
+  wmv: { label: "WMV", category: "video", extensions: ["wmv", "asf"], mimes: ["video/x-ms-wmv", "video/x-ms-asf"] },
+  mpeg: { label: "MPEG", category: "video", extensions: ["mpeg", "mpg", "mpe", "vob"], mimes: ["video/mpeg"] },
+  ts: { label: "TS", category: "video", extensions: ["ts", "m2ts", "mts"], mimes: ["video/mp2t"] },
+  ogv: { label: "OGV", category: "video", extensions: ["ogv"], mimes: ["video/ogg"] },
 
+  // ---- audio ----
   mp3: { label: "MP3", category: "audio", extensions: ["mp3"], mimes: ["audio/mpeg", "audio/mp3"] },
   wav: { label: "WAV", category: "audio", extensions: ["wav", "wave"], mimes: ["audio/wav", "audio/x-wav", "audio/wave"] },
   ogg: { label: "OGG", category: "audio", extensions: ["ogg", "oga"], mimes: ["audio/ogg", "application/ogg"] },
   flac: { label: "FLAC", category: "audio", extensions: ["flac"], mimes: ["audio/flac", "audio/x-flac"] },
-  m4a: { label: "M4A", category: "audio", extensions: ["m4a", "aac"], mimes: ["audio/mp4", "audio/x-m4a", "audio/aac"] },
+  m4a: { label: "M4A", category: "audio", extensions: ["m4a"], mimes: ["audio/mp4", "audio/x-m4a"] },
+  aac: { label: "AAC", category: "audio", extensions: ["aac"], mimes: ["audio/aac", "audio/aacp"] },
+  opus: { label: "OPUS", category: "audio", extensions: ["opus"], mimes: ["audio/opus"] },
+  aiff: { label: "AIFF", category: "audio", extensions: ["aiff", "aif", "aifc"], mimes: ["audio/aiff", "audio/x-aiff"] },
+  wma: { label: "WMA", category: "audio", extensions: ["wma"], mimes: ["audio/x-ms-wma"] },
+  amr: { label: "AMR", category: "audio", extensions: ["amr"], mimes: ["audio/amr"] },
+  alac: { label: "ALAC", category: "audio", extensions: ["alac"], mimes: ["audio/mp4", "audio/x-m4a"] },
 
+  // ---- documents ----
   pdf: { label: "PDF", category: "document", extensions: ["pdf"], mimes: ["application/pdf"] },
+  txt: { label: "TXT", category: "document", extensions: ["txt", "text"], mimes: ["text/plain"] },
+  md: { label: "Markdown", category: "document", extensions: ["md", "markdown", "mdown"], mimes: ["text/markdown"] },
 };
 
 // ---------------------------------------------------------------------------
 // Conversion matrix — input format -> available output targets.
+// Engines: canvas (images), ffmpeg (video + animated gif + audio ogg/flac),
+//          audio (mp3/wav via Web Audio + lamejs), pdf (pdf-lib + pdfjs).
 // ---------------------------------------------------------------------------
 
-const img = (id: FormatId, label: string, engine: "canvas" | "ffmpeg" = "canvas"): OutputTarget => ({
-  id,
-  label,
-  engine,
-});
+const c = (id: FormatId): OutputTarget => ({ id, label: FORMATS[id].label, engine: "canvas" });
+const f = (id: FormatId): OutputTarget => ({ id, label: FORMATS[id].label, engine: "ffmpeg" });
+const a = (id: FormatId): OutputTarget => ({ id, label: FORMATS[id].label, engine: "audio" });
+const p = (id: FormatId): OutputTarget => ({ id, label: FORMATS[id].label, engine: "pdf" });
 
 const MATRIX: Partial<Record<FormatId, OutputTarget[]>> = {
-  png: [img("jpeg", "JPEG"), img("webp", "WebP"), img("avif", "AVIF"), img("pdf", "PDF")],
-  jpeg: [img("png", "PNG"), img("webp", "WebP"), img("avif", "AVIF"), img("pdf", "PDF")],
-  webp: [img("png", "PNG"), img("jpeg", "JPEG"), img("avif", "AVIF"), img("pdf", "PDF")],
-  avif: [img("png", "PNG"), img("jpeg", "JPEG"), img("webp", "WebP")],
-  heic: [img("jpeg", "JPEG"), img("png", "PNG"), img("webp", "WebP")],
-  bmp: [img("png", "PNG"), img("jpeg", "JPEG"), img("webp", "WebP"), img("pdf", "PDF")],
-  // GIF: static targets via canvas (first frame) + animated targets via ffmpeg.
-  // Detection trims the video options when the GIF is a single frame.
-  gif: [
-    img("png", "PNG"),
-    img("jpeg", "JPEG"),
-    img("webp", "WebP"),
-    img("mp4", "MP4", "ffmpeg"),
-    img("webm", "WebM", "ffmpeg"),
-  ],
-  svg: [img("png", "PNG"), img("jpeg", "JPEG"), img("pdf", "PDF")],
+  // ---- images ----
+  png: [c("jpeg"), c("webp"), c("avif"), p("pdf")],
+  jpeg: [c("png"), c("webp"), c("avif"), p("pdf")],
+  webp: [c("png"), c("jpeg"), c("avif"), p("pdf")],
+  avif: [c("png"), c("jpeg"), c("webp"), p("pdf")],
+  heic: [c("jpeg"), c("png"), c("webp")],
+  bmp: [c("png"), c("jpeg"), c("webp"), p("pdf")],
+  svg: [c("png"), c("jpeg"), p("pdf")],
+  tiff: [c("png"), c("jpeg"), c("webp"), p("pdf")],
+  ico: [c("png"), c("jpeg"), c("webp"), p("pdf")],
+  // GIF: static targets via canvas; animated targets via ffmpeg (trims to video
+  // when the file is animated, kept when single-frame).
+  gif: [c("png"), c("jpeg"), c("webp"), f("mp4"), f("webm")],
 
-  mp4: [
-    img("webm", "WebM", "ffmpeg"),
-    img("gif", "GIF", "ffmpeg"),
-    img("mp3", "MP3", "ffmpeg"),
-    img("wav", "WAV", "ffmpeg"),
-  ],
-  webm: [
-    img("mp4", "MP4", "ffmpeg"),
-    img("gif", "GIF", "ffmpeg"),
-    img("mp3", "MP3", "ffmpeg"),
-    img("wav", "WAV", "ffmpeg"),
-  ],
-  mov: [
-    img("mp4", "MP4", "ffmpeg"),
-    img("webm", "WebM", "ffmpeg"),
-    img("mp3", "MP3", "ffmpeg"),
-    img("wav", "WAV", "ffmpeg"),
-  ],
-  mkv: [
-    img("mp4", "MP4", "ffmpeg"),
-    img("webm", "WebM", "ffmpeg"),
-    img("mp3", "MP3", "ffmpeg"),
-    img("wav", "WAV", "ffmpeg"),
-  ],
+  // ---- video (any -> MP4 / WebM / GIF / MP3 / WAV) ----
+  mp4: [f("webm"), f("gif"), a("mp3"), a("wav")],
+  webm: [f("mp4"), f("gif"), a("mp3"), a("wav")],
+  mov: [f("mp4"), f("webm"), f("gif"), a("mp3"), a("wav")],
+  mkv: [f("mp4"), f("webm"), f("gif"), a("mp3"), a("wav")],
+  avi: [f("mp4"), f("webm"), f("gif"), a("mp3"), a("wav")],
+  flv: [f("mp4"), f("webm"), f("gif"), a("mp3"), a("wav")],
+  "3gp": [f("mp4"), f("webm"), f("gif"), a("mp3"), a("wav")],
+  wmv: [f("mp4"), f("webm"), f("gif"), a("mp3"), a("wav")],
+  mpeg: [f("mp4"), f("webm"), f("gif"), a("mp3"), a("wav")],
+  ts: [f("mp4"), f("webm"), f("gif"), a("mp3"), a("wav")],
+  ogv: [f("mp4"), f("webm"), f("gif"), a("mp3"), a("wav")],
 
-  mp3: [img("wav", "WAV", "audio"), img("ogg", "OGG", "ffmpeg")],
-  wav: [img("mp3", "MP3", "audio"), img("ogg", "OGG", "ffmpeg")],
-  flac: [img("mp3", "MP3", "audio"), img("wav", "WAV", "audio"), img("ogg", "OGG", "ffmpeg")],
-  ogg: [img("mp3", "MP3", "audio"), img("wav", "WAV", "audio")],
-  m4a: [img("mp3", "MP3", "audio"), img("wav", "WAV", "audio")],
+  // ---- audio (any -> MP3 / WAV / OGG / FLAC, minus self) ----
+  mp3: [a("wav"), f("ogg"), f("flac")],
+  wav: [a("mp3"), f("ogg"), f("flac")],
+  ogg: [a("mp3"), a("wav"), f("flac")],
+  flac: [a("mp3"), a("wav"), f("ogg")],
+  m4a: [a("mp3"), a("wav"), f("ogg"), f("flac")],
+  aac: [a("mp3"), a("wav"), f("ogg"), f("flac")],
+  opus: [a("mp3"), a("wav"), f("ogg"), f("flac")],
+  aiff: [a("mp3"), a("wav"), f("ogg"), f("flac")],
+  wma: [a("mp3"), a("wav"), f("ogg"), f("flac")],
+  amr: [a("mp3"), a("wav"), f("ogg"), f("flac")],
+  alac: [a("mp3"), a("wav"), f("ogg"), f("flac")],
 
-  pdf: [img("png", "PNG", "pdf"), img("jpeg", "JPEG", "pdf")],
+  // ---- documents ----
+  pdf: [c("png"), c("jpeg")],
+  txt: [p("pdf")],
+  md: [p("pdf")],
 };
 
 // ---------------------------------------------------------------------------

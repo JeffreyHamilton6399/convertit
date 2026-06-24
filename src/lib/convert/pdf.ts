@@ -186,3 +186,156 @@ export async function imagesToPdf(
     mime: "application/pdf",
   };
 }
+
+// --------------------------------------------------------------------------
+// Text / Markdown -> PDF
+// --------------------------------------------------------------------------
+
+/** Lightly strip common Markdown markers so the rendered text reads cleanly. */
+function stripMarkdown(text: string): string {
+  return text
+    .split(/\r?\n/)
+    .map((line) =>
+      line
+        .replace(/^\s{0,3}#{1,6}\s*/, "") // headings
+        .replace(/^\s{0,3}>\s?/, "") // blockquotes
+        .replace(/^\s*[-*+]\s+/, "") // list bullets
+        .replace(/^\s*\d+\.\s+/, "") // numbered lists
+        .replace(/`{1,3}/g, "") // inline code fences
+        .replace(/\*\*([^*]+)\*\*/g, "$1") // bold
+        .replace(/\*([^*]+)\*/g, "$1") // italic
+        .replace(/__([^_]+)__/g, "$1")
+        .replace(/_([^_]+)_/g, "$1")
+    )
+    .join("\n");
+}
+
+type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+
+interface TextPage {
+  toPng(): Promise<Blob>;
+}
+
+/** A blank white page with a ready 2D context and a PNG exporter. */
+function newTextPage(
+  W: number,
+  H: number,
+  fontStr: string
+): { page: TextPage; ctx: Ctx2D } {
+  let canvas: OffscreenCanvas | HTMLCanvasElement;
+  if (typeof OffscreenCanvas !== "undefined") {
+    canvas = new OffscreenCanvas(W, H);
+  } else {
+    canvas = makeHtmlCanvas(W, H);
+  }
+  const ctx = canvas.getContext("2d") as Ctx2D;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#111111";
+  ctx.font = fontStr;
+  ctx.textBaseline = "top";
+
+  const page: TextPage = {
+    async toPng() {
+      if (canvas instanceof OffscreenCanvas) {
+        return canvas.convertToBlob({ type: "image/png" });
+      }
+      return canvasToBlob(canvas as HTMLCanvasElement, "image/png");
+    },
+  };
+  return { page, ctx };
+}
+
+/**
+ * Render a text document to a paginated PDF. Text is laid out on A4-ish pages
+ * with word wrapping, then each page is embedded as PNG via pdf-lib.
+ */
+export async function textToPdf(
+  file: File,
+  from: FormatId,
+  onProgress?: ProgressCb
+): Promise<ConvertResult> {
+  if (from !== "txt" && from !== "md") {
+    throw new Error(`Unsupported text input: ${from}`);
+  }
+
+  const raw = await file.text();
+  const content = from === "md" ? stripMarkdown(raw) : raw;
+  onProgress?.(0.1);
+
+  const { PDFDocument } = await import("pdf-lib");
+  const doc = await PDFDocument.create();
+
+  // Page geometry (~A4 at ~120dpi).
+  const W = 1000;
+  const H = 1414;
+  const margin = 72;
+  const fontSize = 16;
+  const lineHeight = 24;
+  const fontStr = `${fontSize}px sans-serif`;
+  const maxWidth = W - margin * 2;
+
+  // Measuring canvas (reused for width measurement).
+  const measureCanvas = makeHtmlCanvas(W, H);
+  const measureCtx = measureCanvas.getContext("2d")!;
+  measureCtx.font = fontStr;
+
+  // Word-wrap each source line to the page width.
+  const wrapped: string[] = [];
+  for (const line of content.split(/\r?\n/)) {
+    if (line === "") {
+      wrapped.push("");
+      continue;
+    }
+    const tokens = line.split(/(\s+)/);
+    let current = "";
+    for (const tok of tokens) {
+      const test = current + tok;
+      if (measureCtx.measureText(test).width > maxWidth && current.trim()) {
+        wrapped.push(current.replace(/\s+$/, ""));
+        current = tok.replace(/^\s+/, "");
+      } else {
+        current = test;
+      }
+    }
+    if (current) wrapped.push(current);
+  }
+  onProgress?.(0.3);
+
+  // Paginate onto rendered pages.
+  const pages: TextPage[] = [];
+  let { page, ctx } = newTextPage(W, H, fontStr);
+  let y = margin;
+
+  for (const line of wrapped) {
+    if (y + lineHeight > H - margin) {
+      pages.push(page);
+      ({ page, ctx } = newTextPage(W, H, fontStr));
+      y = margin;
+    }
+    ctx.fillText(line, margin, y);
+    y += lineHeight;
+  }
+  pages.push(page);
+  onProgress?.(0.5);
+
+  // Embed each page.
+  for (let i = 0; i < pages.length; i++) {
+    const png = await pages[i].toPng();
+    const bytes = new Uint8Array(await png.arrayBuffer());
+    const embedded = await doc.embedPng(bytes);
+    const p = doc.addPage([W, H]);
+    p.drawImage(embedded, { x: 0, y: 0, width: W, height: H });
+    onProgress?.(0.5 + 0.45 * ((i + 1) / pages.length));
+  }
+
+  const out = await doc.save();
+  onProgress?.(1);
+
+  const base = file.name.replace(/\.[^.]+$/, "") || "document";
+  return {
+    blob: new Blob([out], { type: "application/pdf" }),
+    filename: `${base}.pdf`,
+    mime: "application/pdf",
+  };
+}

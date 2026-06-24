@@ -1,11 +1,11 @@
 // Conversion dispatcher — routes a single (from -> to) job to the right engine.
 
 import type { ConvertResult, FormatId, ProgressCb } from "../types";
-import { getOutputs } from "../routes";
+import { getFormatMeta, getOutputs } from "../routes";
 import { convertImage } from "./images";
 import { convertVideo } from "./video";
-import { convertAudio } from "./audio";
-import { imageToPdf, pdfToImage } from "./pdf";
+import { convertAudio, convertAudioViaFFmpeg } from "./audio";
+import { imageToPdf, pdfToImage, textToPdf } from "./pdf";
 
 export async function convertFile(
   file: File,
@@ -19,12 +19,21 @@ export async function convertFile(
   switch (target.engine) {
     case "canvas":
       return convertImage(file, from, to, onProgress);
+
     case "ffmpeg":
+      // Audio -> OGG/FLAC uses ffmpeg's encoders directly; everything else
+      // (video, animated GIF -> video) goes through the video engine.
+      if (getFormatMeta(from).category === "audio") {
+        return convertAudioViaFFmpeg(file, from, to, onProgress);
+      }
       return convertVideo(file, from, to, onProgress);
+
     case "audio":
       return convertAudio(file, from, to, onProgress);
+
     case "pdf":
       if (from === "pdf") return pdfToImage(file, to, onProgress);
+      if (from === "txt" || from === "md") return textToPdf(file, from, onProgress);
       return imageToPdf(file, from, onProgress);
   }
 }
