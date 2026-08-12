@@ -5,7 +5,7 @@ import { Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FeedbackButton } from "@/components/feedback-button";
 import { LogoMark } from "./logo";
-import { SettingsMenu } from "./settings-menu";
+import { SiteSettingsMenu } from "@/components/site-settings-menu";
 
 export function Header() {
   return (
@@ -30,7 +30,7 @@ export function Header() {
             <span className="hidden sm:inline">Donate</span>
           </a>
         </Button>
-        <SettingsMenu />
+        <SiteSettingsMenu />
       </div>
     </header>
   );
