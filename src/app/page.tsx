@@ -9,7 +9,7 @@ import { convertFile } from "@/lib/convert";
 import { imagesToPdf } from "@/lib/convert/pdf";
 import { isMobile, prewarmFFmpeg } from "@/lib/convert/ffmpeg";
 import { Header } from "@/components/convertit/header";
-import { Footer } from "@/components/convertit/footer";
+import { SiteFooter } from "@/components/site-footer";
 import { Dropzone } from "@/components/convertit/dropzone";
 import { ConvertCard, type ConvertActions } from "@/components/convertit/convert-card";
 import { BatchList, type BatchActions } from "@/components/convertit/batch-list";
@@ -282,7 +282,7 @@ export default function Home() {
           )}
         </main>
 
-        <Footer />
+        <SiteFooter />
 
         {/* Hidden input for "add more files" from the convert card / batch list. */}
         <input
