@@ -16,7 +16,7 @@ export function Dropzone({ onFiles }: { onFiles: (files: File[]) => void }) {
   };
 
   return (
-    <div className="flex h-full w-full items-center justify-center p-4">
+    <div className="flex h-full w-full overflow-y-auto p-4">
       <label
         onDragOver={(e) => {
           e.preventDefault();
@@ -25,7 +25,7 @@ export function Dropzone({ onFiles }: { onFiles: (files: File[]) => void }) {
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
         className={cn(
-          "group relative mx-auto flex min-h-[300px] w-full max-w-md cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors",
+          "group relative m-auto flex min-h-[300px] w-full max-w-md shrink-0 cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors",
           dragging
             ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/20"
             : "border-border hover:border-emerald-400 hover:bg-muted/40"
