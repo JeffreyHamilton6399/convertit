@@ -25,7 +25,7 @@ export function Dropzone({ onFiles }: { onFiles: (files: File[]) => void }) {
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
         className={cn(
-          "group relative flex w-full max-w-xl cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-12 text-center transition-colors sm:py-16",
+          "group relative mx-auto flex min-h-[300px] w-full max-w-md cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors",
           dragging
             ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/20"
             : "border-border hover:border-emerald-400 hover:bg-muted/40"
@@ -45,7 +45,7 @@ export function Dropzone({ onFiles }: { onFiles: (files: File[]) => void }) {
 
         <div
           className={cn(
-            "mb-4 grid size-14 place-items-center rounded-full border transition-colors",
+            "grid size-12 place-items-center rounded-full border transition-colors",
             dragging
               ? "border-emerald-500 bg-emerald-100 text-emerald-600 dark:bg-emerald-900/40"
               : "border-border bg-muted text-muted-foreground group-hover:text-emerald-600"
@@ -54,22 +54,16 @@ export function Dropzone({ onFiles }: { onFiles: (files: File[]) => void }) {
           <FileUp className="size-6" />
         </div>
 
-        <p className="text-lg font-semibold tracking-tight">
-          Drop a file to convert
+        <p className="text-base font-semibold tracking-tight">Drop a file</p>
+        <p className="max-w-[34ch] text-sm text-muted-foreground">
+          Images, video, audio, documents, and 3D — converted in your browser.
         </p>
-        <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-          Images, video, audio, documents, 3D — converted in your browser.
-        </p>
+        <p className="text-xs text-muted-foreground/70">or click to browse</p>
 
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1">
-            <ShieldCheck className="size-3.5 text-emerald-600" /> No uploads
-          </span>
-          <span className="text-border">·</span>
-          <span>No sign-up</span>
-          <span className="text-border">·</span>
-          <span>100% free</span>
-        </div>
+        <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+          <ShieldCheck className="size-3.5 text-emerald-500" />
+          No uploads · No sign-up · 100% free
+        </span>
       </label>
     </div>
   );
