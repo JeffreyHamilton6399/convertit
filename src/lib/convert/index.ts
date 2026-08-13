@@ -6,7 +6,6 @@ import { convertImage } from "./images";
 import { convertVideo } from "./video";
 import { convertAudio, convertAudioViaFFmpeg } from "./audio";
 import { imageToPdf, pdfToImage, textToPdf } from "./pdf";
-import { convert3D } from "./three";
 
 export async function convertFile(
   file: File,
@@ -37,7 +36,11 @@ export async function convertFile(
       if (from === "txt" || from === "md") return textToPdf(file, from, onProgress);
       return imageToPdf(file, from, onProgress);
 
-    case "three":
+    case "three": {
+      // three.js plus its loaders/exporters is the heaviest engine here, and
+      // most jobs never touch it — pull it in only for an actual 3D job.
+      const { convert3D } = await import("./three");
       return convert3D(file, from, to, onProgress);
+    }
   }
 }
