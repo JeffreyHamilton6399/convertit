@@ -1,5 +1,5 @@
 // Shared types for ConvertIt conversion pipeline.
-// Files never leave the browser — all conversion is client-side.
+// Files never leave the browser - all conversion is client-side.
 
 export type FormatCategory = "image" | "video" | "audio" | "document" | "3d";
 

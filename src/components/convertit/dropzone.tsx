@@ -27,8 +27,8 @@ export function Dropzone({ onFiles }: { onFiles: (files: File[]) => void }) {
         className={cn(
           "group relative m-auto flex min-h-[300px] w-full max-w-md shrink-0 cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors",
           dragging
-            ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/20"
-            : "border-border hover:border-emerald-400 hover:bg-muted/40"
+            ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-950/20"
+            : "border-border hover:border-indigo-400 hover:bg-muted/40"
         )}
       >
         <input
@@ -47,8 +47,8 @@ export function Dropzone({ onFiles }: { onFiles: (files: File[]) => void }) {
           className={cn(
             "grid size-12 place-items-center rounded-full border transition-colors",
             dragging
-              ? "border-emerald-500 bg-emerald-100 text-emerald-600 dark:bg-emerald-900/40"
-              : "border-border bg-muted text-muted-foreground group-hover:text-emerald-600"
+              ? "border-indigo-500 bg-indigo-100 text-indigo-600 dark:bg-indigo-900/40"
+              : "border-border bg-muted text-muted-foreground group-hover:text-indigo-600"
           )}
         >
           <FileUp className="size-6" />
@@ -56,13 +56,13 @@ export function Dropzone({ onFiles }: { onFiles: (files: File[]) => void }) {
 
         <p className="text-base font-semibold tracking-tight">Drop a file</p>
         <p className="max-w-[34ch] text-sm text-muted-foreground">
-          Images, video, audio, documents, and 3D — converted in your browser.
+          Images, video, audio, documents and 3D models.
         </p>
         <p className="text-xs text-muted-foreground/70">or click to browse</p>
 
         <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
-          <ShieldCheck className="size-3.5 text-emerald-500" />
-          No uploads · No sign-up · 100% free
+          <ShieldCheck className="size-3.5 text-indigo-500" />
+          Converted here, not on a server.
         </span>
       </label>
     </div>

@@ -61,7 +61,7 @@ async function transcodeImageViaFFmpeg(file: File, from: FormatId): Promise<Blob
   try {
     await runFFmpeg(ffmpeg, ["-i", inName, "-frames:v", "1", "-y", outName]);
     const data = (await ffmpeg.readFile(outName)) as Uint8Array;
-    return new Blob([data], { type: "image/png" });
+    return new Blob([data as BlobPart], { type: "image/png" });
   } finally {
     try { await ffmpeg.deleteFile(inName); } catch { /* */ }
     try { await ffmpeg.deleteFile(outName); } catch { /* */ }
@@ -125,7 +125,7 @@ export async function convertImage(
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas 2D context unavailable");
 
-  // JPEG has no alpha — paint white background first.
+  // JPEG has no alpha - paint white background first.
   if (to === "jpeg") {
     (ctx as CanvasRenderingContext2D).fillStyle = "#ffffff";
     ctx.fillRect(0, 0, w, h);
@@ -141,7 +141,7 @@ export async function convertImage(
   const quality = to === "jpeg" || to === "webp" ? 0.92 : undefined;
   let blob = await canvasToBlob(canvas, targetMime, quality);
 
-  // AVIF/WebP encoding isn't supported everywhere — fall back gracefully.
+  // AVIF/WebP encoding isn't supported everywhere - fall back gracefully.
   if (!blob && to === "avif") {
     blob = await canvasToBlob(canvas, "image/webp", 0.92);
     if (blob) {

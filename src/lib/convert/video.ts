@@ -30,6 +30,27 @@ function buildArgs(
 ): string[] {
   const common: string[] = ["-i", inputName];
 
+  // Animated GIF -> video path.
+  if (from === "gif" && (to === "mp4" || to === "webm")) {
+    if (to === "mp4") {
+      return [
+        ...common,
+        "-vf", "scale=480:-1:flags=lanczos,format=yuv420p",
+        "-c:v", "libx264",
+        "-preset", "ultrafast",
+        "-movflags", "+faststart",
+        outputName,
+      ];
+    }
+    return [
+      ...common,
+      "-c:v", "libvpx",
+      "-b:v", "1M",
+      "-an",
+      outputName,
+    ];
+  }
+
   switch (to) {
     case "webm":
       return [
@@ -70,26 +91,6 @@ function buildArgs(
     case "wav":
       return [...common, "-vn", "-acodec", "pcm_s16le", outputName];
     default:
-      // Animated GIF -> video path
-      if (from === "gif" && (to === "mp4" || to === "webm")) {
-        if (to === "mp4") {
-          return [
-            ...common,
-            "-vf", "scale=480:-1:flags=lanczos,format=yuv420p",
-            "-c:v", "libx264",
-            "-preset", "ultrafast",
-            "-movflags", "+faststart",
-            outputName,
-          ];
-        }
-        return [
-          ...common,
-          "-c:v", "libvpx",
-          "-b:v", "1M",
-          "-an",
-          outputName,
-        ];
-      }
       throw new Error(`Unsupported video target: ${to}`);
   }
 }
@@ -121,7 +122,7 @@ export async function convertVideo(
   }
 
   const data = (await ffmpeg.readFile(outputName)) as Uint8Array;
-  const blob = new Blob([data], { type: TARGET_MIME[to] });
+  const blob = new Blob([data as BlobPart], { type: TARGET_MIME[to] });
 
   // Cleanup virtual FS.
   try { await ffmpeg.deleteFile(inputName); } catch { /* */ }

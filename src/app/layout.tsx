@@ -1,49 +1,39 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Work_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/theme-provider";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const sans = Work_Sans({
+  variable: "--font-app-sans",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const mono = IBM_Plex_Mono({
+  variable: "--font-app-mono",
+  weight: ["400", "500", "600"],
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "ConvertIt — Convert files in your browser. No uploads.",
+  title: "ConvertIt: change a file from one format to another",
   description:
-    "Convert images, video, audio and documents between formats — entirely in your browser. No uploads, no sign-up, no watermarks. Your files never leave your device.",
-  keywords: [
-    "file converter",
-    "image converter",
-    "video converter",
-    "audio converter",
-    "pdf converter",
-    "client-side converter",
-    "private converter",
-    "png to jpg",
-    "mp4 to webm",
-  ],
+    "Convert images, video, audio and documents between formats. The file is read and written in the browser tab, so nothing gets uploaded.",
   authors: [{ name: "Jeffrey Hamilton" }],
   icons: {
     icon: "/favicon.svg",
   },
   openGraph: {
-    title: "ConvertIt — Convert files in your browser",
+    title: "ConvertIt",
     description:
-      "Images, video, audio, documents — converted in your browser. No uploads, no sign-up, no watermarks.",
+      "Convert images, video, audio and documents between formats, in the browser.",
     type: "website",
   },
   twitter: {
     card: "summary",
-    title: "ConvertIt — Convert files in your browser",
+    title: "ConvertIt",
     description:
-      "Convert images, video, audio and documents entirely in your browser. Your files never leave your device.",
+      "Convert files between formats without uploading them.",
   },
 };
 
@@ -65,7 +55,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
+        className={`${sans.variable} ${mono.variable} antialiased bg-background text-foreground`}
       >
         <ThemeProvider
           attribute="class"

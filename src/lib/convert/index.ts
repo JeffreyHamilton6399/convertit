@@ -1,4 +1,4 @@
-// Conversion dispatcher — routes a single (from -> to) job to the right engine.
+// Conversion dispatcher - routes a single (from -> to) job to the right engine.
 
 import type { ConvertResult, FormatId, ProgressCb } from "../types";
 import { getFormatMeta, getOutputs } from "../routes";
@@ -38,7 +38,7 @@ export async function convertFile(
 
     case "three": {
       // three.js plus its loaders/exporters is the heaviest engine here, and
-      // most jobs never touch it — pull it in only for an actual 3D job.
+      // most jobs never touch it - pull it in only for an actual 3D job.
       const { convert3D } = await import("./three");
       return convert3D(file, from, to, onProgress);
     }

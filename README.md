@@ -1,106 +1,91 @@
 # ConvertIt
 
-Convert files between formats **entirely in your browser**. Images, video, audio,
-documents — drop a file, pick the output format, download. No uploads, no
-sign-up, no watermarks. Your files never leave your device.
+Drop a file, pick an output format, download it. Images, video, audio,
+documents and 3D models. Everything is decoded and re-encoded in the browser
+tab, so nothing gets uploaded.
 
-> Every online file converter uploads your files. This one doesn't.
+## What converts to what
 
-## Supported conversions
+### Images (Canvas / OffscreenCanvas)
 
-### Images (Canvas API / OffscreenCanvas)
-- PNG → JPEG, WebP, AVIF
-- JPEG → PNG, WebP, AVIF
-- WebP → PNG, JPEG, AVIF
-- AVIF → PNG, JPEG, WebP
-- HEIC → JPEG, PNG, WebP (decode via `heic2any`)
-- GIF → PNG, JPEG, WebP (static first frame) or MP4, WebM (animated → video)
-- BMP → PNG, JPEG, WebP
-- SVG → PNG, JPEG (rasterise at 2×)
-- Any image → PDF
+- PNG to JPEG, WebP, AVIF
+- JPEG to PNG, WebP, AVIF
+- WebP to PNG, JPEG, AVIF
+- AVIF to PNG, JPEG, WebP
+- HEIC to JPEG, PNG, WebP, decoded through `heic2any`
+- GIF to PNG, JPEG, WebP as a first frame, or to MP4 and WebM if animated
+- BMP to PNG, JPEG, WebP
+- SVG to PNG, JPEG, rasterised at 2x
+- Any image to PDF
 
 ### Video (ffmpeg.wasm)
-- MP4 → WebM, GIF
-- WebM → MP4, GIF
-- MOV → MP4, WebM
-- MKV → MP4, WebM
-- Any video → extract audio as MP3 or WAV
 
-### Audio (Web Audio API + lamejs)
-- MP3 → WAV, OGG
-- WAV → MP3, OGG
-- FLAC → MP3, WAV, OGG
-- OGG → MP3, WAV
-- M4A → MP3, WAV
+- MP4 to WebM, GIF
+- WebM to MP4, GIF
+- MOV to MP4, WebM
+- MKV to MP4, WebM
+- Any video to MP3 or WAV audio
+
+### Audio (Web Audio + lamejs)
+
+- MP3 to WAV, OGG
+- WAV to MP3, OGG
+- FLAC to MP3, WAV, OGG
+- OGG to MP3, WAV
+- M4A to MP3, WAV
 
 ### Documents (pdf-lib + pdfjs-dist)
-- PDF → PNG, JPEG (all pages, stacked)
-- Images → PDF (combine multiple images into one PDF)
-- TXT / Markdown → PDF (paginated, wrapped text)
+
+- PDF to PNG or JPEG, all pages stacked
+- Several images into one PDF
+- TXT and Markdown to PDF, paginated with wrapped text
 
 ### 3D models (three.js)
-- OBJ → GLB, STL, PLY
-- STL → GLB, OBJ, PLY
-- PLY → GLB, OBJ, STL
-- glTF / GLB → OBJ, STL, PLY
-- Collada (DAE) → GLB, OBJ, STL, PLY
-- FBX → GLB, OBJ, STL, PLY
-- 3MF → GLB, OBJ, STL, PLY
 
-> 3D conversion handles mesh geometry. Materials are preserved where the target
-> format supports them (GLB), and simplified for geometry-only formats
-> (STL/PLY). Animations/skeletons and Draco-compressed glTF are out of scope.
-> STEP/IGES (CAD) are not supported in the browser.
+- OBJ to GLB, STL, PLY
+- STL to GLB, OBJ, PLY
+- PLY to GLB, OBJ, STL
+- glTF / GLB to OBJ, STL, PLY
+- Collada (DAE) to GLB, OBJ, STL, PLY
+- FBX to GLB, OBJ, STL, PLY
+- 3MF to GLB, OBJ, STL, PLY
 
-## Tech stack
-- **Next.js 16** + TypeScript + Tailwind CSS 4 + shadcn/ui
-- **100% client-side** — no backend, no analytics, no tracking
-- `ffmpeg.wasm` for video/audio (lazy-loaded, single-threaded core, no COEP required)
-- Canvas API + OffscreenCanvas for images
-- Web Audio API + `@breezystack/lamejs` for audio
-- `pdf-lib` + `pdfjs-dist` for PDF
-- `three.js` for 3D model conversion (OBJ, STL, PLY, glTF/GLB, Collada, FBX, 3MF)
-- `heic2any` for HEIC decoding
-- `bun` package manager
+3D conversion covers mesh geometry. Materials survive into GLB and are dropped
+for the geometry-only formats. Animations, skeletons and Draco-compressed glTF
+are out of scope, and CAD formats like STEP and IGES aren't feasible in the
+browser.
 
-## Privacy
-- All conversion happens locally in your browser.
-- Files are never uploaded anywhere.
-- `localStorage` stores only your theme preference.
-- No analytics, no tracking, no watermarks.
+## Running it
 
-## Develop
 ```bash
 bun install
 bun run dev      # http://localhost:3000
 bun run lint
 ```
 
-The `pdfjs` worker is vendored at `public/pdf.worker.min.mjs`. The `ffmpeg` core
-(WASM) is fetched from a CDN at runtime and turned into a blob URL so it runs
-fully client-side.
+The pdfjs worker is vendored at `public/pdf.worker.min.mjs`. The ffmpeg WASM
+core is fetched from a CDN at runtime and turned into a blob URL so it still
+runs entirely client-side.
 
-## Deploy
-Deploy to **Vercel** from GitHub — no environment variables required.
+## Built with
 
-1. Push this repository to GitHub:
-   ```bash
-   git add -A
-   git commit -m "ConvertIt — client-side file converter"
-   git remote add origin https://github.com/JeffreyHamilton6399/convertit.git
-   git push -u origin main
-   ```
-   (Authenticate with `gh auth login` or Git Credential Manager — never put a
-   token in the repo.)
-2. In Vercel, **Add New → Project → Import** the GitHub repo.
-3. Framework preset auto-detects **Next.js**. Defaults are correct — leave
-   Build Command (`next build`) and Output Directory blank. **No env vars.**
-4. Click **Deploy**.
+Next.js 16, TypeScript, Tailwind CSS 4 and shadcn/ui, with `ffmpeg.wasm`
+(lazy-loaded, single-threaded core so COEP headers aren't needed) for video and
+audio, Canvas and OffscreenCanvas for images, Web Audio plus
+`@breezystack/lamejs` for audio encoding, `pdf-lib` and `pdfjs-dist` for PDF,
+`three.js` for 3D, and `heic2any` for HEIC. Package manager is bun.
 
-Everything runs client-side, so it also works on any static host (Netlify,
-Cloudflare Pages) with no configuration.
+## Privacy
 
-## Author
-**Jeffrey Hamilton** — [GitHub](https://github.com/JeffreyHamilton6399)
+Conversion is local. Files are not uploaded, there is no analytics or tracking,
+and `localStorage` holds nothing but a theme preference.
 
-Donate: [buymeacoffee.com/jeffreyscof](https://buymeacoffee.com/jeffreyscof)
+## Deploying
+
+Import the repo on Vercel. Next.js is auto-detected, the defaults are right, and
+there are no environment variables. It works on any static host too.
+
+---
+
+Jeffrey Hamilton · [GitHub](https://github.com/JeffreyHamilton6399) ·
+[buy me a coffee](https://buymeacoffee.com/jeffreyscof)

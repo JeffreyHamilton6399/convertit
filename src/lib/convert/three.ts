@@ -32,7 +32,7 @@ const OUT_MIME: Record<string, string> = {
 };
 
 // ---------------------------------------------------------------------------
-// Loading — input file -> three.js Object3D
+// Loading - input file -> three.js Object3D
 // ---------------------------------------------------------------------------
 
 /** Load any supported 3D input into a three.js Object3D (a Group or Mesh). */
@@ -69,8 +69,7 @@ async function loadObject(file: File, from: FormatId): Promise<THREE.Object3D> {
     case "dae": {
       const loader = new ColladaLoader();
       const text = await file.text();
-      const doc = new DOMParser().parseFromString(text, "application/xml");
-      const collada = loader.parse(doc, "");
+      const collada = loader.parse(text, "");
       return collada.scene;
     }
     case "fbx": {
@@ -88,7 +87,7 @@ async function loadObject(file: File, from: FormatId): Promise<THREE.Object3D> {
 }
 
 // ---------------------------------------------------------------------------
-// Exporting — three.js Object3D -> Blob
+// Exporting - three.js Object3D -> Blob
 // ---------------------------------------------------------------------------
 
 function exportGLB(object: THREE.Object3D): Promise<ArrayBuffer> {
@@ -120,15 +119,15 @@ function exportSTL(object: THREE.Object3D): DataView {
 function exportPLY(object: THREE.Object3D): Promise<string> {
   const exporter = new PLYExporter();
   return new Promise((resolve, reject) => {
-    exporter.parse(
-      object,
-      (result: unknown) => {
-        if (typeof result === "string") resolve(result);
-        else reject(new Error("PLY export returned non-string"));
-      },
-      (err: unknown) => reject(err instanceof Error ? err : new Error("PLY export failed")),
-      { binary: false }
-    );
+    try {
+      exporter.parse(
+        object,
+        (result: string) => resolve(result),
+        { binary: false },
+      );
+    } catch (err) {
+      reject(err instanceof Error ? err : new Error("PLY export failed"));
+    }
   });
 }
 
@@ -147,7 +146,7 @@ async function exportObject(
     }
     case "stl": {
       const dv = exportSTL(object);
-      return new Blob([dv], { type: OUT_MIME.stl });
+      return new Blob([dv as BlobPart], { type: OUT_MIME.stl });
     }
     case "ply": {
       const str = await exportPLY(object);

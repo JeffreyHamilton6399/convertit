@@ -42,7 +42,7 @@ function StatusDot({ item }: { item: FileItem }) {
   }
   if (item.status === "done") {
     return (
-      <span className="flex w-12 items-center justify-end gap-1 text-xs text-emerald-600">
+      <span className="flex w-12 items-center justify-end gap-1 text-xs text-indigo-600">
         <Check className="size-3.5" /> Done
       </span>
     );
@@ -80,7 +80,7 @@ function FileRow({
         <div className="text-xs text-muted-foreground">
           {item.input.label} · {formatBytes(item.size)}
           {done && (
-            <span className="text-emerald-600">
+            <span className="text-indigo-600">
               {" → "}
               {formatBytes(item.result!.size)}
             </span>
@@ -111,7 +111,7 @@ function FileRow({
         <Button
           size="icon"
           variant="ghost"
-          className="size-8 shrink-0 text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700 dark:hover:bg-emerald-950/40"
+          className="size-8 shrink-0 text-indigo-600 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/40"
           onClick={() => actions.onDownload(item.id)}
           aria-label="Download"
         >
@@ -201,7 +201,7 @@ export function BatchList({
           </Button>
           <Button
             size="sm"
-            className="h-8 gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700"
+            className="h-8 gap-1.5 bg-indigo-600 text-white hover:bg-indigo-700"
             onClick={actions.onDownloadAll}
             disabled={!items.some((i) => i.status === "done")}
           >

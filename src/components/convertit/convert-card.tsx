@@ -82,7 +82,7 @@ export function ConvertCard({
             <div className="space-y-1.5">
               <Progress
                 value={Math.round(item.progress * 100)}
-                className="h-2 bg-emerald-100 [&>[data-slot=progress-indicator]]:bg-emerald-600"
+                className="h-2 bg-indigo-100 [&>[data-slot=progress-indicator]]:bg-indigo-600"
               />
               <div className="flex justify-between text-xs text-muted-foreground">
                 <span>Converting…</span>
@@ -102,7 +102,7 @@ export function ConvertCard({
           {done ? (
             <div className="rounded-lg border bg-muted/40 p-3">
               <div className="flex items-center gap-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400">
+                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-indigo-100 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-400">
                   <Download className="size-4" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -115,7 +115,7 @@ export function ConvertCard({
                 </div>
                 <Button
                   size="sm"
-                  className="h-8 shrink-0 gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700"
+                  className="h-8 shrink-0 gap-1.5 bg-indigo-600 text-white hover:bg-indigo-700"
                   onClick={() => actions.onDownload(item.id)}
                 >
                   <Download className="size-3.5" /> Download
@@ -138,7 +138,7 @@ export function ConvertCard({
           ) : (
             <Button
               className={cn(
-                "h-10 w-full gap-2 bg-emerald-600 text-white hover:bg-emerald-700",
+                "h-10 w-full gap-2 bg-indigo-600 text-white hover:bg-indigo-700",
                 converting && "opacity-70"
               )}
               disabled={!item.output || converting}

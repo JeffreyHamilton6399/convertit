@@ -150,7 +150,7 @@ export async function imagesToPdf(
       typeof OffscreenCanvas !== "undefined"
         ? new OffscreenCanvas(bitmap.width, bitmap.height)
         : makeHtmlCanvas(bitmap.width, bitmap.height);
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d") as Ctx2D | null;
     if (!ctx) throw new Error("Canvas 2D context unavailable");
     ctx.drawImage(bitmap, 0, 0);
     bitmap.close?.();
@@ -181,7 +181,7 @@ export async function imagesToPdf(
       : items[0].file.name.replace(/\.[^.]+$/, "") || "converted";
 
   return {
-    blob: new Blob([bytes], { type: "application/pdf" }),
+    blob: new Blob([bytes as BlobPart], { type: "application/pdf" }),
     filename: `${base}.pdf`,
     mime: "application/pdf",
   };
@@ -334,7 +334,7 @@ export async function textToPdf(
 
   const base = file.name.replace(/\.[^.]+$/, "") || "document";
   return {
-    blob: new Blob([out], { type: "application/pdf" }),
+    blob: new Blob([out as BlobPart], { type: "application/pdf" }),
     filename: `${base}.pdf`,
     mime: "application/pdf",
   };

@@ -34,7 +34,7 @@ async function decodeAudio(file: File): Promise<AudioBuffer> {
     const buf = await file.arrayBuffer();
     return await ctx.decodeAudioData(buf.slice(0));
   } catch {
-    // Browser can't decode this codec — transcode to WAV via ffmpeg first.
+    // Browser can't decode this codec - transcode to WAV via ffmpeg first.
     return decodeViaFFmpeg(file);
   }
 }
@@ -56,7 +56,10 @@ async function decodeViaFFmpeg(file: File): Promise<AudioBuffer> {
     const data = await ffmpeg.readFile(scratchName);
     const bytes = data as Uint8Array;
     const ctx = getAudioContext();
-    const ab = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+    const ab = bytes.buffer.slice(
+      bytes.byteOffset,
+      bytes.byteOffset + bytes.byteLength,
+    ) as ArrayBuffer;
     return await ctx.decodeAudioData(ab);
   } finally {
     try { await ffmpeg.deleteFile(inputName); } catch { /* */ }
@@ -231,7 +234,7 @@ export async function convertAudioViaFFmpeg(
     await runFFmpeg(ffmpeg, args);
 
     const data = (await ffmpeg.readFile(outputName)) as Uint8Array;
-    const blob = new Blob([data], { type: FFMPEG_AUDIO_MIME[to] });
+    const blob = new Blob([data as BlobPart], { type: FFMPEG_AUDIO_MIME[to] });
 
     onProgress?.(1);
     return {

@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-/** ConvertIt logo — two arrows forming a circle (the conversion cycle). */
+/** ConvertIt logo - two arrows forming a circle (the conversion cycle). */
 export function Logo({ className }: { className?: string }) {
   return (
     <svg
@@ -45,11 +45,11 @@ export function Logo({ className }: { className?: string }) {
 export function LogoMark({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-2", className)}>
-      <span className="grid size-7 place-items-center rounded-lg bg-emerald-600 text-white">
+      <span className="grid size-7 place-items-center rounded-lg bg-indigo-600 text-white">
         <Logo className="size-4" />
       </span>
       <span className="text-[15px] font-semibold tracking-tight">
-        Convert<span className="text-emerald-600">It</span>
+        Convert<span className="text-indigo-600">It</span>
       </span>
     </span>
   );

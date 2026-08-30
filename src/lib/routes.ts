@@ -72,7 +72,7 @@ const FORMATS: Record<FormatId, FormatMeta> = {
 };
 
 // ---------------------------------------------------------------------------
-// Conversion matrix — input format -> available output targets.
+// Conversion matrix - input format -> available output targets.
 // Engines: canvas (images), ffmpeg (video + animated gif + audio ogg/flac),
 //          audio (mp3/wav via Web Audio + lamejs), pdf (pdf-lib + pdfjs).
 // ---------------------------------------------------------------------------
@@ -181,7 +181,7 @@ export function getOutputs(input: FormatId, animated?: boolean): OutputTarget[] 
 }
 
 // ---------------------------------------------------------------------------
-// Animated GIF detection — counts frames in the file via a minimal parser.
+// Animated GIF detection - counts frames in the file via a minimal parser.
 // ---------------------------------------------------------------------------
 
 function skipSubBlocks(buf: Uint8Array, p: number): number {

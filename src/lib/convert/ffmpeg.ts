@@ -18,7 +18,7 @@ let warming = false;
 // out for each job so we never accumulate listeners.
 let activeProgress: ProgressCb | null = null;
 
-/** True on small / touch devices — ffmpeg should not be pre-warmed there. */
+/** True on small / touch devices - ffmpeg should not be pre-warmed there. */
 export function isMobile(): boolean {
   if (typeof navigator === "undefined") return false;
   if (navigator.maxTouchPoints > 1 && window.innerWidth < 900) return true;
@@ -83,7 +83,7 @@ export function prewarmFFmpeg(): void {
   });
 }
 
-/** Terminate ffmpeg to free memory — used after mobile conversions. */
+/** Terminate ffmpeg to free memory - used after mobile conversions. */
 export function terminateFFmpeg(): void {
   try {
     instance?.terminate?.();
