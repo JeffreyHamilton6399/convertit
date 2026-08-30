@@ -27,8 +27,8 @@ export function Dropzone({ onFiles }: { onFiles: (files: File[]) => void }) {
         className={cn(
           "group relative m-auto flex min-h-[300px] w-full max-w-md shrink-0 cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors",
           dragging
-            ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-950/20"
-            : "border-border hover:border-indigo-400 hover:bg-muted/40"
+            ? "border-border bg-muted"
+            : "border-border hover:border-border hover:bg-muted/40"
         )}
       >
         <input
@@ -47,8 +47,8 @@ export function Dropzone({ onFiles }: { onFiles: (files: File[]) => void }) {
           className={cn(
             "grid size-12 place-items-center rounded-full border transition-colors",
             dragging
-              ? "border-indigo-500 bg-indigo-100 text-indigo-600 dark:bg-indigo-900/40"
-              : "border-border bg-muted text-muted-foreground group-hover:text-indigo-600"
+              ? "border-border bg-muted text-foreground"
+              : "border-border bg-muted text-muted-foreground group-hover:text-foreground"
           )}
         >
           <FileUp className="size-6" />
@@ -61,7 +61,7 @@ export function Dropzone({ onFiles }: { onFiles: (files: File[]) => void }) {
         <p className="text-xs text-muted-foreground/70">or click to browse</p>
 
         <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
-          <ShieldCheck className="size-3.5 text-indigo-500" />
+          <ShieldCheck className="size-3.5 text-foreground" />
           Converted here, not on a server.
         </span>
       </label>
